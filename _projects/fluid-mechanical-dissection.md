@@ -44,7 +44,7 @@ Watch the complete five-minute presentation, including the dissection and fluid 
 <iframe src="https://drive.google.com/file/d/1Qz4wM8NKiSuU43aB_W6LPaodxsgpPWr8/preview" title="Final MAE 3230 fluid-mechanical dissection: rotary vane vacuum pump, five minutes" allow="autoplay; fullscreen" allowfullscreen></iframe>
 </div>
 
-[Open the final video in Google Drive](https://drive.google.com/file/d/1Qz4wM8NKiSuU43aB_W6LPaodxsgpPWr8/view). A written explanation of the mechanism and calculations follows below.
+A written explanation of the mechanism and calculations follows below.
 
 ## How the mechanism pumps gas
 
@@ -136,13 +136,5 @@ The presentation’s modeling assumptions include an ideal gas, mean flow, and s
 ## What the dissection demonstrated
 
 The dissection connected the pumping cycle to concrete design choices: eccentricity creates changing gas volumes, sliding vanes and oil provide sealing, and the two stages generate the overall pressure difference. Measuring the internal geometry allowed us to estimate displacement, compare the stage widths, and relate the physical device to the fluid mechanics concepts studied in MAE 3230.
-
-## Project sources
-
-- [Latest planning document](https://docs.google.com/document/d/1cVbA03gJx1VEJjx9zWJRc8az6VBXwjE4vAHT0Dn0n90/edit): mechanism notes, assumptions, and original calculations.
-- [Final presentation](https://docs.google.com/presentation/d/1zZq7CzCOxOICdbN7Jolzd7awLarLVn99AhPhq1aa3zE/edit): measurements, analysis, and the team’s teardown photographs reproduced here.
-- [Final five-minute video](https://drive.google.com/file/d/1Qz4wM8NKiSuU43aB_W6LPaodxsgpPWr8/view): `FluidMechanical_dissection.mp4`, added December 7, 2026. The separate 2:09 YouTube teardown is not the final presentation.
-
-The planning document and slides may require school-account access.
 
 </div>
