@@ -1,0 +1,314 @@
+---
+layout: default
+title: A (How Not To) Crash Course in Flight Dynamics
+description: MAE 3260 Final Group Work report, reproduced with its figures, equations, MATLAB code, references, and student roles.
+permalink: /projects/2026-aircraft-pitch-dynamics/
+---
+
+<style>
+  .flight-report {
+    max-width: 980px;
+    margin: 2rem auto 4rem;
+    color: #202a35;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.08rem;
+    line-height: 1.72;
+  }
+  .flight-report h1,
+  .flight-report h2,
+  .flight-report h3,
+  .flight-report h4 {
+    color: #17324d;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.25;
+    margin-top: 2.2rem;
+    margin-bottom: .85rem;
+  }
+  .flight-report h1 { font-size: 2rem; margin-top: 0; }
+  .flight-report h2 { font-size: 1.55rem; border-bottom: 1px solid #d6dde4; padding-bottom: .4rem; }
+  .flight-report h3 { font-size: 1.25rem; }
+  .flight-report h4 { font-size: 1.08rem; }
+  .flight-report .report-label { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; }
+  .flight-report .outline { padding-left: 1.5rem; }
+  .flight-report figure { margin: 1.6rem auto 1.8rem; text-align: center; }
+  .flight-report figure img { display: block; max-width: 100%; max-height: 820px; width: auto; height: auto; margin: 0 auto .65rem; }
+  .flight-report figcaption { color: #4c5966; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .94rem; line-height: 1.5; text-align: left; }
+  .flight-report .equation { margin: 1rem 0 1.5rem; overflow-x: auto; text-align: center; font-size: 1.12rem; }
+  .flight-report pre { overflow-x: auto; border: 1px solid #d9e0e7; border-radius: 6px; background: #f5f7f9; padding: 1rem 1.2rem; font: .88rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+  .flight-report table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .94rem; line-height: 1.5; }
+  .flight-report th, .flight-report td { border: 1px solid #d4dce3; padding: .7rem .8rem; text-align: left; vertical-align: top; }
+  .flight-report th { background: #f1f4f6; }
+  .flight-report a { overflow-wrap: anywhere; }
+  @media (max-width: 700px) {
+    .flight-report { font-size: 1rem; margin: 1.25rem auto 3rem; }
+    .flight-report h1 { font-size: 1.65rem; }
+    .flight-report table { display: block; overflow-x: auto; }
+  }
+</style>
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<article class="flight-report">
+  <h1>MAE 3260 Final Group Work: Exploring a System of Interest</h1>
+
+  <h2>Report</h2>
+  <h3>Outline:</h3>
+  <ul class="outline">
+    <li>Modeling Assumptions</li>
+    <li>Experimental Data</li>
+    <li>Open Loop System</li>
+    <li>Tuning Parameters</li>
+    <li>Overshoot</li>
+    <li>Response Time</li>
+  </ul>
+
+  <p><span class="report-label">Title:</span> A (how not to) Crash Course in Flight Dynamics</p>
+  <p><span class="report-label">Topic of Interest:</span> Aircraft pitch dynamics with closed loop feedback.</p>
+  <p><span class="report-label">Abstract:</span> This project investigates the pitch dynamics of a fixed wing aircraft and how feedback control can be used to improve its stability and responsiveness. Using published Cessna 172 aerodynamic data and simulations conducted in XFLR5, we derived a nonlinear equation of motion relating horizontal tail deflection to the aircraft’s angle of attack. The system was modeled in MATLAB and Simulink, where we analyzed its open loop response, stability, natural frequency, damping ratio, and steady state gain. To account for the nonlinear behavior of the aircraft, we generated 32 transfer functions at different equilibrium angles of attack and combined their frequency responses into 3D Bode plots. The open loop system was found to be locally stable but underdamped, exhibiting 33.5% overshoot in the initial step response. A closed loop PID controller incorporating tail deflection limits was then implemented and tuned to minimize overshoot and steady state error while maintaining a reasonable response time. The overall objective was to achieve accurate and smooth transitions between commanded angles of attack while reducing the risk of exceeding the aircraft's stall.</p>
+
+  <h3>Students/Roles:</h3>
+  <p>List of MAE 3260 concepts or skills used in this group work:</p>
+  <ul>
+    <li>Modeling systems with ODEs</li>
+    <li>Open Loop Systems</li>
+    <li>Bode Plots</li>
+    <li>Simulink block diagrams</li>
+    <li>Simulink graph analysis</li>
+    <li>P, PD, PID controllers</li>
+    <li>PID Tuning</li>
+  </ul>
+
+  <h2>1. Modeling Assumptions</h2>
+  <p>Most Essential Modeling assumptions (List of all modeling assumptions can be found in the appendix).</p>
+  <ul>
+    <li>Motion is restricted to rotation about the pitch axis and a constant forwards velocity.</li>
+    <li>The entire horizontal tail rotates to control the aircraft, rather than having a dedicated elevator</li>
+    <li>Tail-off pitching moment coefficient (main wing + aircraft body) was approximating using a piecewise linear interpolation of data found in [2]</li>
+    <li>Tail pitching moment coefficients were approximated using a linear regression from XFLR5 data</li>
+    <li>Aerodynamic damping derivatives are assumed constant and approximated using published Cessna 172 flight dynamics data found in [1]</li>
+  </ul>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image6.png' | relative_url }}" alt="Original aircraft reference-frame drawing and handwritten modeling parameters">
+    <figcaption>Figure 1.1: this illustrates the 3 reference frames used to describe orientation of the aircraft, the horizontal tail, and the incoming flow</figcaption>
+  </figure>
+  <p>Frame A is a non rotating frame in which a1 is parallel to the incoming airflow and a2 is perpendicular to a1. This frame is moving at the same speed of the aircraft.</p>
+  <p>Frame B is fixed to the center of gravity of the aircraft. b1 is aligned with the length of the airplane and b2 is perpendicular.</p>
+  <p>Frame c is fixed to the horizontal tail where c1 is aligned with the tail chord and c2 is perpendicular to it.</p>
+  <p>The angle between a1 and b1 is Alpha which is our angle of attack. Clockwise is the positive direction in the depiction</p>
+  <p>The angle between B1 and C1 is phi, which is our tails deflection angle. Counter clockwise is the positive direction in the depiction.</p>
+  <p>Using these sign conventions, the effective angle of attack of the horizontal tail is alpha-phi</p>
+
+  <h2>2. Experimental Data</h2>
+  <p>Experimental Data the chosen Cessna 172 came from a number of sources, listed in 7.3. Using that experimental data, we were able to determine the behavior of the aircraft body and wings, excluding the tail.</p>
+  <p>We modeled the tail using the known airfoil shapes (NACA0012 and NACA 0009) in XFLR5. This allowed us to calculate the pitching moment generated by the tail at different angles of attack relative to the incoming airflow. A linear regression was performed on this data while a piecewise linear interpolation was used for the tail off pitching moment obtained from [2]</p>
+  <p>We then used the aerodynamic damping coefficients obtained from [1] to account for the pitching moments generated by changes in pitch angle and angle of attack over time along with parameters found using assumptions and data from both XFLR5 and [2].</p>
+  <p>By summing these three moment contributions about the aircraft's center of gravity and dividing by its pitch moment of inertia, we obtained the governing second order equation of motion. The full derivation and calculations are shown below.</p>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image8.png' | relative_url }}" alt="Original handwritten derivation of the Cessna 172 pitch equation of motion">
+    <figcaption>Figure 2.1: Derivation of the Cessna 172’s equations of motion given the list of parameters found in our sources (7.3)</figcaption>
+  </figure>
+  <p>Our final governing equation is:</p>
+  <div class="equation">\[\ddot{\alpha} = 17.74\,C_{m,w}(\alpha) - 38.535\,(\alpha-\phi) - 3.877\,\dot{\alpha}\]</div>
+  <p>Because the tail off pitching moment coefficient Cm,w() is represented by a piecewise linear function of the angle of attack, the resulting system is nonlinear. THis equation was implemented in simulink with the tail deflection as the system input and aircraft angle of attack as the system output.</p>
+
+  <h2>3. Open Loop System</h2>
+  <p>For the open loop system, setting the elevator to 1.53 degrees results in a steady state angle of attack of 0 degrees.</p>
+  <p>This was calculated via MATLAB script 5.2.1: <code>phi0_deg = 1.5299</code></p>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image7.png' | relative_url }}" alt="Original Simulink block diagram of the nonlinear open-loop aircraft pitch model">
+    <figcaption>Figure 3.1: Simulink block diagram of the nonlinear open loop aircraft pitch dynamics</figcaption>
+  </figure>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image4.png' | relative_url }}" alt="Original open-loop angle-of-attack response plot">
+    <figcaption>Figure 3.2: Open loop angle of attack response to a 1 degree increase in horizontal tail deflection.</figcaption>
+  </figure>
+  <p>The open-loop step response shows that the aircraft is naturally stable but underdamped at the trim currently modeled. We can see that at the calculated 1.53 degree tail trim, we successfully stay at a 0 degree angle of attack. A 1 degree increase in tail deflection results in around 33.5% overshoot before the aircraft settles to an angle of around 1.08 degrees. Aerodynamic damping allows the system to eventually reach equilibrium but the initial overshoot could pose a risk of stalling when operating at higher angles of attack. Implementing a feedback controller will improve the response by reducing overshoot, oscillation, and settling time which is necessary to prevent stall when aiming for a specific angle of attack.</p>
+  <p>We used MATLABs stepinfo function to quantify response characteristics of our nonlinear open loop. Although the system reached equilibrium quickly, the 33.5% overshoot is not desirable when operating near stall. These will be used as a baseline for characterizing the performance of closed loop controllers.</p>
+
+  <h2>4. Deriving a Transfer Function and Bode Plots</h2>
+  <p>Since our governing equation of motion is nonlinear, a single transfer function cannot be used to exemplify the behavior of an aircraft across its entire operating range. However, since the tail off pitching moment was modeled using piecewise linear interprolations, we can obtain an individual transfer function for each linear segment that exists in the data.</p>
+  <p>Using simulinks model linearizer, we were able to linearize the system at the midpoint of each segment after calculating the corresponding tails equilibrium deflection. By combining the frequency responses of all 32 transfer functions, we generated 3d bode plots that show how the magnitude and phase vary with frequency and AOA</p>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image2.png' | relative_url }}" alt="Original 3D Bode magnitude and phase plots">
+    <figcaption>Figure: 4.1: 3D Bode magnitude and phase plots as functions of frequency and equilibrium angle of attacks.</figcaption>
+  </figure>
+  <p>As you can see, these two graphs look a bit odd, with the stepped features on both graphs. This is a result of our function being a piecewise linear interpolation. The magnitude plot shows that both the resonant frequency and magnitude of amplification vary depending on the aircraft's angle.</p>
+  <p>Using the 32 transfer functions generated by simulink, we calculated the natural frequency damping ratio, resonant frequency and steady state gain across the modeled ranges of angles of attack.</p>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image9.png' | relative_url }}" alt="Original plots of natural frequency, damping ratio, resonant frequency, and DC gain">
+    <figcaption>Figure 4.2: Natural frequency, damping ratio, resonant frequency, and steady state gain as functions of equilibrium angle of attack.</figcaption>
+  </figure>
+  <p>The natural frequency varied between 4.93 and 7.44 rad/s while the damping varied between .261 and .393. All systems were found to be stable but underdamped. The drastic differences in gain between small angles mean that the same small change in tail deflection can result in significant changes in AOA depending on the aircrafts op points.</p>
+
+  <h2>5. Simulink Closed Loop</h2>
+  <p>We chose a PID system. We needed some form of integrator gain to ensure that there was no steady state error. Derivative gain is then helpful for mitigating overshoot and increasing stability.</p>
+  <p>We created a simulink simulation for a closed loop PID system for our pitch dynamics. This system also consists of a saturation block, which does not allow the tail to deflect more than the angles that [2] set (-23 to 28 degrees).</p>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image3.png' | relative_url }}" alt="Original Simulink block diagram for closed-loop PID pitch control with actuator constraints">
+    <figcaption>Figure 5.1:  Simulink block diagram of the closed loop aircraft pitch dynamics with PID control and actuator constraints</figcaption>
+  </figure>
+
+  <h2>6. Tuning Gain</h2>
+  <p>In order to tune our PID parameters, we chose the case of moving from 0-15 degrees of angle of attack.</p>
+  <p>\(K_P = 0.15\)</p>
+  <p>\(K_I = 0.6\)</p>
+  <p>\(K_D = 0.02\)</p>
+  <figure>
+    <img src="{{ '/assets/images/flight-dynamics/image1.png' | relative_url }}" alt="Original graph of the closed-loop response to a 0 to 15 degree command">
+    <figcaption>Figure 6.1: Graph of closed-loop response to change from 0-15 degrees</figcaption>
+  </figure>
+  <h3>6.1 Overshoot</h3>
+  <p>We are aiming for zero overshoot as having overshoot risks stalling when at an angle of attack near 15 degrees. Additionally, having overshoot means that the pilot and passengers will feel at least some oscillation which would not be very comfortable. It also causes extra forces on the airplane which results in unnecessary strain on the materials.</p>
+  <h3>6.2 Response Time</h3>
+  <p>We also decided to aim for a more moderate response time, rather than purely minimizing it. This would result in a more smooth transition between different angles. With the above gain parameters, we were able to achieve a 10-90% rise time of 4.2 sec.</p>
+
+  <h2>7. APPENDIX</h2>
+  <h3>7.1 Assumptions</h3>
+  <h4>7.1.1 Aircraft Body Assumptions</h4>
+  <ul>
+    <li>Aircraft behaves as a rigid body</li>
+    <li>Aircraft mass and pitch moment of inertia are constant</li>
+    <li>Center of gravity is in a fixed location</li>
+  </ul>
+  <h4>7.1.2 Motion Restrictions</h4>
+  <ul>
+    <li>Motion is restricted to rotation about the pitch axis and a constant forwards velocity.</li>
+    <li>Roll and yaw are neglected and set to 0 relative to oncoming airflow</li>
+    <li>Flight path is constant such that changes in pitch angle  = changes in angle of attack</li>
+  </ul>
+  <h4>7.1.3 Environmental Assumptions</h4>
+  <ul>
+    <li>Airspeed remains constant at 60 m/s, typical cruising speed</li>
+    <li>Altitude remains constant at 7000ft, typical cruising altitude</li>
+    <li>Air density remains constant at .993 kg/m3, found using Standard Atmosphere Tables</li>
+  </ul>
+  <h4>7.1.4 Aerodynamic Assumptions</h4>
+  <ul>
+    <li>Airflow is assumed to be incompressible as the mach number is below .3</li>
+    <li>The entire horizontal tail rotates to control the aircraft, rather than having a dedicated elevator</li>
+    <li>Tail actuation is instantaneous neglecting actuator inertia damping and response time</li>
+    <li>Aerodynamic interference is neglected</li>
+    <li>Downwash between the wing and tail are neglected</li>
+    <li>Thrust induced pitching moments are neglected</li>
+    <li>Tail-off pitching moment coefficient (main wing + aircraft body) was approximating using a piecewise linear interpolation of data found in [2]</li>
+    <li>Tail pitching moment coefficients were approximated using a linear regression from XFLR5 data</li>
+    <li>Aerodynamic damping derivatives are assumed constant and approximated using published Cessna 172 flight dynamics data found in [1]</li>
+  </ul>
+  <h4>7.1.5 Mathematical Conventions</h4>
+  <ul>
+    <li>All aerodynamic pitching moments are calculated about the aircrafts COG</li>
+    <li>All angular quantities in the mathematical models are calculated using radians.</li>
+    <li>Positive angle of attack corresponds to the airplane pitching upwards</li>
+    <li>Positive elevator deflection is defined as a rotation of the entire horizontal tail that tends to cause an  increase the relative angle of attack of the airplane</li>
+  </ul>
+
+  <h3>7.2 MATLAB</h3>
+  <h4>7.2.1 Initialization code for Simulink</h4>
+  <pre><code>clear;clc;
+tailoff = readtable("tail off characteristics.csv");
+angle = deg2rad(tailoff.alpha_deg(17:49));
+Cm = tailoff.CL(17:49);
+alpha0 = 0;
+Cmw0 = interp1(angle, Cm, alpha0, 'linear');
+phi0 = -17.74*Cmw0/(3.1045*12.412573);
+phi0_deg = rad2deg(phi0)</code></pre>
+
+  <h4>7.2.2 3D Bode Plot and Open Loop System Characterization Code</h4>
+  <pre><code>clear; clc; close all;
+AircraftSetup;
+mdl = 'AircraftPitchDynamics';
+load_system(mdl);
+io = getlinio(mdl);
+a = (angle(1:end-1)+angle(2:end))/2;
+alpha_deg = rad2deg(a);
+w = logspace(-1,2,300);
+for i = 1:length(a)
+   alpha0 = a(i);
+   Cmw0 = interp1(angle,Cm,alpha0,'linear');
+   phi0 = alpha0-17.74*Cmw0/(3.1045*12.412573);
+   sys = linearize(mdl,io);
+   G{i} = tf(sys);
+   [m,p] = bode(sys,w);
+   mag(i,:) = 20*log10(squeeze(m));
+   phase(i,:) = squeeze(p);
+   [num,den] = tfdata(G{i},'v');
+   wn(i) = sqrt(den(3));
+   zeta(i) = den(2)/(2*wn(i));
+   wr(i) = wn(i)*sqrt(1-2*zeta(i)^2);
+   DC(i) = dcgain(G{i});
+end
+edges = rad2deg(angle);
+aplot = reshape([edges(1:end-1),edges(2:end)]',[],1);
+[W,A] = meshgrid(w,aplot);
+figure
+surf(W,A,repelem(mag,2,1),'EdgeColor','none')
+set(gca,'XScale','log')
+xlabel('Frequency (rad/s)')
+ylabel('Angle of Attack (deg)')
+zlabel('Magnitude (dB)')
+title('Open Loop Bode Magnitude')
+colorbar
+grid on
+figure
+surf(W,A,repelem(phase,2,1),'EdgeColor','none')
+set(gca,'XScale','log')
+xlabel('Frequency (rad/s)')
+ylabel('Angle of Attack (deg)')
+zlabel('Phase (deg)')
+title('Open Loop Bode Phase')
+colorbar
+grid on
+figure
+subplot(2,2,1)
+plot(aplot,repelem(wn,2))
+xlabel('Angle of Attack (deg)')
+ylabel('Natural Frequency (rad/s)')
+grid on
+subplot(2,2,2)
+plot(aplot,repelem(zeta,2))
+xlabel('Angle of Attack (deg)')
+ylabel('Damping Ratio')
+grid on
+subplot(2,2,3)
+plot(aplot,repelem(wr,2))
+xlabel('Angle of Attack (deg)')
+ylabel('Resonant Frequency (rad/s)')
+grid on
+subplot(2,2,4)
+plot(aplot,repelem(DC,2))
+xlabel('Angle of Attack (deg)')
+ylabel('DC Gain')
+grid on
+sgtitle('Open Loop System Characteristics')
+alpha0 = 0;
+Cmw0 = interp1(angle,Cm,alpha0,'linear');
+phi0 = -17.74*Cmw0/(3.1045*12.412573);</code></pre>
+
+  <h3>7.3 References</h3>
+  <p>[1] �Aircraft-uiuc/Cessna172/aircraft.dat � version/2016.1.1 � FlightGear Flight Simulator /fgdata � GitLab,� GitLab. Accessed: Dec. 06, 2026. [Online]. Available: <a href="https://gitlab.com/flightgear/fgdata/blob/version/2016.1.1/Aircraft-uiuc/Cessna172/aircraft.dat">https://gitlab.com/flightgear/fgdata/blob/version/2016.1.1/Aircraft-uiuc/Cessna172/aircraft.dat</a></p>
+  <p>[2] M. Cel, �Cessna 172 Flight Simulation Data,� 2019, doi: 10.13140/RG.2.2.27040.51205.</p>
+
+  <table>
+    <thead>
+      <tr><th>Student</th><th>Task/Role</th><th>Portfolio</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Eric Luo</td>
+        <td>Finding existing experimental data and linearized data for use in models. Created and tuned PID controller to match with design objectives.</td>
+        <td><a href="https://luo-eric.github.io/portfolio/featured/2026-11%20Aircraft%20Pitch%20Dynamics/">https://luo-eric.github.io/portfolio/featured/2026-11%20Aircraft%20Pitch%20Dynamics/</a></td>
+      </tr>
+      <tr>
+        <td>Jonathan Sacolick</td>
+        <td>Derived equations of motion, found initial conditions, and created an open loop controller using simulink. Generated 3D Bode plots using Simulink and MATLAB along with other graphs to better analyze our system.</td>
+        <td><a href="https://cornell-mae-ug.github.io/fa25-portfolio-jonathansacolick/projects/mae3260-system-dynamics-final-project/">https://cornell-mae-ug.github.io/fa25-portfolio-jonathansacolick/projects/mae3260-system-dynamics-final-project/</a></td>
+      </tr>
+    </tbody>
+  </table>
+</article>
