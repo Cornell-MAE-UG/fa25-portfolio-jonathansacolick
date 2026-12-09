@@ -71,14 +71,14 @@ The teardown revealed spring-loaded vanes and oil used for sealing. Springs help
 
 | Quantity | Source value | Interpretation |
 | --- | --- | --- |
-| Chamber diameter, \(D\) | 2.67 in = 67.82 mm | Measured geometry, slide 7 |
-| Rotor diameter, \(d\) | 1.97 in = 50.04 mm | Measured geometry, slide 7 |
-| Low-pressure stage width, \(h_1\) | 1.58 in = 40.13 mm | Measured geometry, slide 7 |
-| High-pressure stage width, \(h_2\) | 1.10 in = 27.94 mm | Measured geometry, slide 7 |
-| Nominal pumping speed, \(Q\) | 11.6 m³/h ≈ 0.00322 m³/s | Source rating at 60 Hz, not measured at every pressure |
+| Chamber diameter, \\(D\\) | 2.67 in = 67.82 mm | Measured geometry, slide 7 |
+| Rotor diameter, \\(d\\) | 1.97 in = 50.04 mm | Measured geometry, slide 7 |
+| Low-pressure stage width, \\(h_1\\) | 1.58 in = 40.13 mm | Measured geometry, slide 7 |
+| High-pressure stage width, \\(h_2\\) | 1.10 in = 27.94 mm | Measured geometry, slide 7 |
+| Nominal pumping speed, \\(Q\\) | 11.6 m³/h ≈ 0.00322 m³/s | Source rating at 60 Hz, not measured at every pressure |
 | Shaft speed | 1,800 rpm = 30 rev/s ≈ 188.5 rad/s | Source rating at 60 Hz |
 | Temperature | 338 K (about 65 °C) | Assumed operating temperature |
-| Pressure scenario | \(p_{in}=0.2\) kPa; \(p_{out}=50\) kPa | Slide 8 / stage calculation inputs, not verified boundary measurements |
+| Pressure scenario | \\(p_{in}=0.2\\) kPa; \\(p_{out}=50\\) kPa | Slide 8 / stage calculation inputs, not verified boundary measurements |
 
 The [2010 SD service data sheet](https://www.ajvs.com/library/AJVS_Pfeiffer_Adixen_Pascal_2010_SD_Rotary_Vane_Pump_Service_and_Repair.pdf) independently lists 11.6 m³/h and 1,800 rpm at 60 Hz. These ratings and ultimate vacuum pressure should not be combined as though they describe one measured operating point.
 
@@ -99,7 +99,7 @@ For steady ideal-gas flow at equal stage temperatures, mass conservation gives:
 
 <div class="equation">\[\dot m=\frac{p_{in}Q_1}{RT}=\frac{p_{inter}Q_2}{RT},\qquad \frac{p_{inter}}{p_{in}}=\frac{Q_1}{Q_2}=\frac{h_1}{h_2}\approx1.436.\]</div>
 
-With the source’s illustrative inlet of 0.2 kPa and outlet of 50 kPa, this yields \(p_{inter}\approx0.287\) kPa, \(\Delta p_1\approx0.087\) kPa, and \(\Delta p_2\approx49.71\) kPa. This is a conditional estimate, not a validated pressure distribution. Unequal temperatures introduce a factor of \(T_{inter}/T_{in}\); leakage and pressure-dependent pumping speed also matter.
+With the source’s illustrative inlet of 0.2 kPa and outlet of 50 kPa, this yields \\(p_{inter}\approx0.287\\) kPa, \\(\Delta p_1\approx0.087\\) kPa, and \\(\Delta p_2\approx49.71\\) kPa. This is a conditional estimate, not a validated pressure distribution. Unequal temperatures introduce a factor of \\(T_{inter}/T_{in}\\); leakage and pressure-dependent pumping speed also matter.
 
 Gas-pumping stages conserve **mass flow**, while volumetric flow changes with density. Equal stage pressure rises cannot be assumed. The unequal width-to-diameter ratios also mean these stages are not geometrically similar, so standard homologous pump relations cannot directly predict the effect of equalizing their widths.
 
@@ -107,13 +107,13 @@ Gas-pumping stages conserve **mass flow**, while volumetric flow changes with de
 
 ### Reynolds number: state and viscosity
 
-Using a 26 mm port diameter and rounded \(Q=0.0032\) m³/s:
+Using a 26 mm port diameter and rounded \\(Q=0.0032\\) m³/s:
 
 <div class="equation">\[U=\frac{4Q}{\pi D_{port}^2}\approx6.03\ \mathrm{m/s},\qquad Re=\frac{\rho U D_{port}}{\mu}.\]</div>
 
-The source’s density, 0.2577 kg/m³, corresponds to air at **25 kPa absolute** and 338 K under \(\rho=p/(RT)\). A pressure difference alone does not determine density. The planning arithmetic uses \(\mu=2.021\times10^{-5}\) Pa·s to obtain **\(Re\approx1998\)**. Its prose and slide 11 instead list \(2.647\times10^{-5}\) Pa·s, which gives **\(Re\approx1525\)**.
+The source’s density, 0.2577 kg/m³, corresponds to air at **25 kPa absolute** and 338 K under \\(\rho=p/(RT)\\). A pressure difference alone does not determine density. The planning arithmetic uses \\(\mu=2.021\times10^{-5}\\) Pa·s to obtain **\\(Re\approx1998\\)**. Its prose and slide 11 instead list \\(2.647\times10^{-5}\\) Pa·s, which gives **\\(Re\approx1525\\)**.
 
-For a reproducible correction, Sutherland’s law with air reference values \(\mu_0=1.716\times10^{-5}\) Pa·s, \(T_0=273.15\) K, and \(S=110.4\) K gives:
+For a reproducible correction, Sutherland’s law with air reference values \\(\mu_0=1.716\times10^{-5}\\) Pa·s, \\(T_0=273.15\\) K, and \\(S=110.4\\) K gives:
 
 <div class="equation">\[\mu(T)=\mu_0\left(\frac{T}{T_0}\right)^{3/2}\frac{T_0+S}{T+S}\approx2.02\times10^{-5}\ \mathrm{Pa\,s}\quad(T=338\ \mathrm K).\]</div>
 
@@ -121,7 +121,7 @@ Thus 1998 is consistent with the lower viscosity, subject to the assumed pressur
 
 ### Specific speed: a conditional comparison
 
-The source reports \(N_s=1.94\times10^{-3}\), assuming an equal stage pressure rise of 25 kPa:
+The source reports \\(N_s=1.94\times10^{-3}\\), assuming an equal stage pressure rise of 25 kPa:
 
 <div class="equation">\[N_s=\frac{\omega\sqrt Q}{(\Delta p/\rho)^{3/4}}=\omega\sqrt Q\left(\frac{\rho}{\Delta p}\right)^{3/4}\approx1.94\times10^{-3}.\]</div>
 
@@ -129,21 +129,21 @@ The arithmetic follows from 188.5 rad/s, 0.0032 m³/s, 0.2577 kg/m³, and 25,000
 
 ### Mean free path and Knudsen number
 
-Slide 9 lists \(\lambda\approx16\) mm, \(L\approx13\) mm, and \(Kn\approx1.22\), while labeling the model “Continuum Flow.” **That classification is inconsistent:** \(Kn\) of order one indicates transition flow. The source does not specify a pressure or molecular model supporting its 16 mm mean free path.
+Slide 9 lists \\(\lambda\approx16\\) mm, \\(L\approx13\\) mm, and \\(Kn\approx1.22\\), while labeling the model “Continuum Flow.” **That classification is inconsistent:** \\(Kn\\) of order one indicates transition flow. The source does not specify a pressure or molecular model supporting its 16 mm mean free path.
 
-A transparent added estimate for air uses a hard-sphere molecular diameter \(d_m=3.7\times10^{-10}\) m and Boltzmann’s constant \(k_B\):
+A transparent added estimate for air uses a hard-sphere molecular diameter \\(d_m=3.7\times10^{-10}\\) m and Boltzmann’s constant \\(k_B\\):
 
 <div class="equation">\[\lambda=\frac{k_BT}{\sqrt2\,\pi d_m^2p},\qquad Kn=\frac{\lambda}{L}.\]</div>
 
-At 338 K and \(L=13\) mm, the result depends strongly on **absolute pressure**:
+At 338 K and \\(L=13\\) mm, the result depends strongly on **absolute pressure**:
 
-| Assumed pressure | Estimated mean free path | Estimated \(Kn\) | Interpretation at this length scale |
+| Assumed pressure | Estimated mean free path | Estimated \\(Kn\\) | Interpretation at this length scale |
 | --- | --- | --- | --- |
 | 25 kPa | 0.307 µm | 0.000024 | Continuum approximation plausible |
 | 0.2 kPa = 200 Pa | 38.4 µm | 0.00295 | Near continuum/slip boundary; criterion matters |
 | 0.2 Pa | 38.4 mm | 2.95 | Transition regime |
 
-These are added model estimates, not team measurements. The planning text says ultimate pressure **0.2 Pa**, whereas the slides and stage arithmetic use **0.2 kPa**, a factor of 1,000 larger. They are distinct pressure cases. A 16 mm mean free path corresponds to about 0.48 Pa under this model. Smaller sealing clearances can have much higher local \(Kn\) than the chamber-scale estimate. The [Rensselaer HAVA laboratory reference](https://www.havalab.org/calculator/) describes mean free path and the continuum, slip, and transition regimes.
+These are added model estimates, not team measurements. The planning text says ultimate pressure **0.2 Pa**, whereas the slides and stage arithmetic use **0.2 kPa**, a factor of 1,000 larger. They are distinct pressure cases. A 16 mm mean free path corresponds to about 0.48 Pa under this model. Smaller sealing clearances can have much higher local \\(Kn\\) than the chamber-scale estimate. The [Rensselaer HAVA laboratory reference](https://www.havalab.org/calculator/) describes mean free path and the continuum, slip, and transition regimes.
 
 ## What the dissection demonstrated
 
